@@ -8,14 +8,14 @@ const createTask = asyncHandler(async (req, res) => {
     });
 
 const getTasks = asyncHandler(async (req, res) => {
-    const tasks = await taskService.getAllTasks();
-    res.status(200).json(tasks);
-    });
-
-const findTask = asyncHandler(async (req, res) => {
-    const tasks = await taskService.searchTasks(req.body.search);
+    const tasks = await taskService.getAllTasks(req.query);
     res.status(200).json(tasks);
 });
+
+// const findTask = asyncHandler(async (req, res) => {
+//     const tasks = await taskService.searchTasks(req.body.search);
+//     res.status(200).json(tasks);
+// });
 
 const updateTask = asyncHandler(async (req, res) => {
     const updatedTask = await taskService.updateTaskById(req.params.id, req.body);
@@ -39,4 +39,4 @@ const deleteTask = asyncHandler(async (req, res) => {
 
 
 
-export { createTask, getTasks, updateTask, deleteTask ,findTask };
+export { createTask, getTasks, updateTask, deleteTask  };

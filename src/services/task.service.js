@@ -5,24 +5,44 @@ const createTask = async (taskData) => {
     return await Task.create(taskData);
     };
 
-const getAllTasks = async () => {
-    try {
-            const tasks = await Task.find();
+const getAllTasks = async (filterData = {}) => {
 
-            return tasks.sort((a,b) => {
-                const priortyDiff = PEROEITY_MAP[a.priority] - PEROEITY_MAP[b.priority];
-                if(priortyDiff!==0)
+    const { search } = filterData;
+
+    let tasks;
+
+    if(search){
+        tasks = await Task.find({
+            $or:[
                 {
-                    return priortyDiff;
+                    title:{
+                        $regex: search,
+                        $options:"i"
+                    }
+                },
+                {
+                    category:{
+                        $regex: search,
+                        $options:"i"
+                    }
                 }
-            return new Date(a.createdAt) - new Date(b.createdAt);
-                    
-            })
-        } catch (error) {
-            console.log(error);
+            ]
+        });
     }
-    
-    };
+    else{
+        tasks = await Task.find();
+    }
+
+    return tasks.sort((a,b)=>{
+        const priorityDiff = PEROEITY_MAP[a.priority] - PEROEITY_MAP[b.priority];
+
+        if(priorityDiff !== 0){
+            return priorityDiff;
+        }
+
+        return new Date(a.createdAt) - new Date(b.createdAt);
+    });
+};
 
 const updateTaskById = async (taskId, updateData) => {
     return await Task.findByIdAndUpdate(taskId, updateData, { new: true });
@@ -32,28 +52,28 @@ const deleteTaskById = async (taskId) => {
     return await Task.findByIdAndDelete(taskId);
     };
 
-const searchTasks = async (search) => {
+// const searchTasks = async (search) => {
 
-    if(!search){
-        return await Task.find();
-    }
+//     if(!search){
+//         return await Task.find();
+//     }
 
-    return await Task.find({
-        $or :[
-            {
-                title:{
-                    $regex: search,
-                    $options: "i"
-                }
-            },
-            {
-                category:{
-                    $regex: search,
-                    $options:"i"
-                }
-            }
-        ]
-    });
-}
+//     return await Task.find({
+//         $or :[
+//             {
+//                 title:{
+//                     $regex: search,
+//                     $options: "i"
+//                 }
+//             },
+//             {
+//                 category:{
+//                     $regex: search,
+//                     $options:"i"
+//                 }
+//             }
+//         ]
+//     });
+// }
 
-export { createTask, getAllTasks, updateTaskById, deleteTaskById ,searchTasks };
+export { createTask, getAllTasks, updateTaskById, deleteTaskById  };

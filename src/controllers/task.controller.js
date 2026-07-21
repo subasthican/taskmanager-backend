@@ -8,7 +8,7 @@ const createTask = asyncHandler(async (req, res) => {
     });
 
 const getTasks = asyncHandler(async (req, res) => {
-    const tasks = await taskService.getAllTasks(req.query);
+    const tasks = await taskService.getAllTasks(req.body);
     res.status(200).json(tasks);
 });
 

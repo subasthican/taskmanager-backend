@@ -6,15 +6,8 @@ import { createTaskSchema, updateTaskSchema, searchTask } from '../validations/t
 
 const router = express.Router();
 
-router.route('/')
-    .get(getTasks)
-    .post(validate(createTaskSchema), createTask);
-    
-// router.route('/')
-//     .get(getTasks)
-//     .post(validate(createTaskSchema), createTask); 
-
-// router.post('/search',validate(searchTask),findTask);
+router.post('/list',getTasks);
+router.post('/',validate(createTaskSchema),createTask)
 
 router.route('/:id')
     .put(validate(updateTaskSchema), updateTask) 

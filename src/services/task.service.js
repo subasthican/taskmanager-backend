@@ -1,19 +1,27 @@
 import Task from '../models/task.model.js';
 import { PEROEITY_MAP } from '../config/constants.js';
+import { Query } from 'mongoose';
 
 const createTask = async (taskData) => {
     return await Task.create(taskData);
     };
 
 const getAllTasks = async (filterData = {}) => {
+    try {
 
-    const { search } = filterData;
+        const {
+            search,
+            category,
+            priority
+        } = filterData;
 
-    let tasks;
 
-    if(search){
-        tasks = await Task.find({
-            $or:[
+        let query = {};
+
+
+        // Search filter
+        if(search){
+            query.$or = [
                 {
                     title:{
                         $regex: search,
@@ -26,22 +34,45 @@ const getAllTasks = async (filterData = {}) => {
                         $options:"i"
                     }
                 }
-            ]
-        });
-    }
-    else{
-        tasks = await Task.find();
-    }
-
-    return tasks.sort((a,b)=>{
-        const priorityDiff = PEROEITY_MAP[a.priority] - PEROEITY_MAP[b.priority];
-
-        if(priorityDiff !== 0){
-            return priorityDiff;
+            ];
         }
 
-        return new Date(a.createdAt) - new Date(b.createdAt);
-    });
+
+        // Category filter
+        if(category){
+            query.category = category;
+        }
+
+
+        // Priority filter
+        if(priority){
+            query.priority = priority;
+        }
+
+
+        const tasks = await Task.find(query);
+
+
+        return tasks.sort((a,b)=>{
+
+            const priorityDiff =
+            PEROEITY_MAP[a.priority] -
+            PEROEITY_MAP[b.priority];
+
+
+            if(priorityDiff !== 0){
+                return priorityDiff;
+            }
+
+
+            return new Date(a.createdAt) - new Date(b.createdAt);
+
+        });
+
+
+    } catch(error){
+        console.log(error);
+    }
 };
 
 const updateTaskById = async (taskId, updateData) => {

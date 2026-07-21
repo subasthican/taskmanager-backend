@@ -32,4 +32,28 @@ const deleteTaskById = async (taskId) => {
     return await Task.findByIdAndDelete(taskId);
     };
 
-export { createTask, getAllTasks, updateTaskById, deleteTaskById };
+const searchTasks = async (search) => {
+
+    if(!search){
+        return await Task.find();
+    }
+
+    return await Task.find({
+        $or :[
+            {
+                title:{
+                    $regex: search,
+                    $options: "i"
+                }
+            },
+            {
+                category:{
+                    $regex: search,
+                    $options:"i"
+                }
+            }
+        ]
+    });
+}
+
+export { createTask, getAllTasks, updateTaskById, deleteTaskById ,searchTasks };

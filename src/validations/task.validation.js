@@ -18,5 +18,8 @@ const updateTaskSchema = Joi.object({
     category: Joi.string().optional(),
     priority: Joi.string().optional()
     }).min(1); 
-
-export { createTaskSchema, updateTaskSchema };
+    
+const searchTask = Joi.object({
+    search: Joi.string().allow('').optional()
+})
+export { createTaskSchema, updateTaskSchema ,searchTask };

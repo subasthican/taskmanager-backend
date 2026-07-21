@@ -7,36 +7,7 @@ const createTask = async (taskData) => {
     };
 
 const getAllTasks = async (filterData = {}) => {
-    try {
 
-<<<<<<< HEAD
-        const {
-            search,
-            category,
-            priority
-        } = filterData;
-
-
-        let query = {};
-
-
-        // Search filter
-        if(search){
-            query.$or = [
-                {
-                    title:{
-                        $regex: search,
-                        $options:"i"
-                    }
-                },
-                {
-                    category:{
-                        $regex: search,
-                        $options:"i"
-                    }
-                }
-            ];
-=======
     const { search, category, priority } = filterData;
 
     const query = {};
@@ -73,46 +44,12 @@ const getAllTasks = async (filterData = {}) => {
 
         if (priorityDiff !== 0) {
             return priorityDiff;
->>>>>>> 0640481 (Update task retrieval logic to use request body and enhance filtering capabilities)
         }
 
-
-        // Category filter
-        if(category){
-            query.category = category;
-        }
-
-
-        // Priority filter
-        if(priority){
-            query.priority = priority;
-        }
-
-
-        const tasks = await Task.find(query);
-
-
-        return tasks.sort((a,b)=>{
-
-            const priorityDiff =
-            PEROEITY_MAP[a.priority] -
-            PEROEITY_MAP[b.priority];
-
-
-            if(priorityDiff !== 0){
-                return priorityDiff;
-            }
-
-
-            return new Date(a.createdAt) - new Date(b.createdAt);
-
-        });
-
-
-    } catch(error){
-        console.log(error);
-    }
+        return new Date(a.createdAt) - new Date(b.createdAt);
+    });
 };
+
 const updateTaskById = async (taskId, updateData) => {
     return await Task.findByIdAndUpdate(taskId, updateData, { new: true });
     };

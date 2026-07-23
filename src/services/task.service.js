@@ -1,6 +1,8 @@
 import Task from '../models/task.model.js';
 import { PEROEITY_MAP } from '../config/constants.js';
+
 import { Query } from 'mongoose';
+// import { number } from 'joi';
 
 const createTask = async (taskData) => {
     return await Task.create(taskData);
@@ -8,7 +10,7 @@ const createTask = async (taskData) => {
 
 const getAllTasks = async (filterData = {}) => {
 
-    const { search, category, priority } = filterData;
+    const { search, category, priority, page = 1 ,limit = 10 } = filterData;
 
     const query = {};
 
@@ -37,9 +39,15 @@ const getAllTasks = async (filterData = {}) => {
         query.priority = priority;
     }
 
-    const tasks = await Task.find(query);
+    const skip = (page-1) * limit;
 
-    return tasks.sort((a, b) => {
+    const tasks = await Task.find(query)
+    .skip(Number(skip))
+    .limit(Number(limit));
+
+    const total = await Task.countDocuments(query);
+
+    const sortedTasks = tasks.sort((a, b) => {
         const priorityDiff = PEROEITY_MAP[a.priority] - PEROEITY_MAP[b.priority];
 
         if (priorityDiff !== 0) {
@@ -48,6 +56,19 @@ const getAllTasks = async (filterData = {}) => {
 
         return new Date(a.createdAt) - new Date(b.createdAt);
     });
+
+    return{
+        success: true,
+        data: {
+            tasks: sortedTasks,
+            pagination: {
+                total,
+                page: Number(page),
+                limit: Number(limit),
+                totalPage: Math.ceil(total / limit)
+            }
+        }
+    }
 };
 
 const updateTaskById = async (taskId, updateData) => {

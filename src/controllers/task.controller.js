@@ -37,6 +37,33 @@ const deleteTask = asyncHandler(async (req, res) => {
     res.status(200).json({ message: 'Task deleted successfully' });
     });
 
+const completeTask = asyncHandler(async(req,res) => {
+    const task = await taskService.completeTask(req.params.id);
+
+    if (!task)
+    {
+        res.status(404);
+        throw new Error('Task not found');
+    }
+    res.status(200).json(task);
+})
+
+const undoTask = asyncHandler(async(req,res) => {
+    const task = await taskService.undoTask(req.params.id);
+    if (!task)
+    {
+        res.status(404);
+        throw new Error('Task not found');
+    }
+    res.status(200).json(task);
+});
+
+const getCompletedTask = asyncHandler(async(req,res) => {
+    const tasks = await taskService.getCompletedTask();
+
+    res.status(200).json(tasks);
+})
 
 
-export { createTask, getTasks, updateTask, deleteTask  };
+
+export { createTask, getTasks, updateTask, deleteTask, completeTask, undoTask , getCompletedTask};

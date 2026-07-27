@@ -1,7 +1,7 @@
 import Task from '../models/task.model.js';
 import { PEROEITY_MAP } from '../config/constants.js';
 
-import { Query } from 'mongoose';
+import { Query, trusted } from 'mongoose';
 // import { number } from 'joi';
 
 const createTask = async (taskData) => {
@@ -71,6 +71,41 @@ const getAllTasks = async (filterData = {}) => {
     }
 };
 
+const getCompletedTask = async () => {
+    return await Task.find({
+        completed:true
+    }).sort({
+        completedAt: -1
+    });
+};
+
+const completeTask = async (taskId) => {
+    return await Task.findByIdAndUpdate(
+        taskId,
+        {
+            completed: true,
+            completedAt: new Date()
+        },
+        {
+            new: true
+        }
+    );
+};
+
+const undoTask = async (taskId) => {
+    return await Task.findByIdAndUpdate(
+        taskId,
+        {
+            completed: false,
+            completedAt: null
+        },
+        {
+            new: true
+        }
+    );
+};
+
+
 const updateTaskById = async (taskId, updateData) => {
     return await Task.findByIdAndUpdate(taskId, updateData, { new: true });
     };
@@ -103,4 +138,4 @@ const deleteTaskById = async (taskId) => {
 //     });
 // }
 
-export { createTask, getAllTasks, updateTaskById, deleteTaskById  };
+export { createTask, getAllTasks, updateTaskById, deleteTaskById ,getCompletedTask,completeTask,undoTask };

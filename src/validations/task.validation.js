@@ -16,7 +16,8 @@ const updateTaskSchema = Joi.object({
     title: Joi.string().min(1).max(100),
     completed: Joi.boolean(),
     category: Joi.string().optional(),
-    priority: Joi.string().optional()
+    priority: Joi.string().optional(),
+    completedAt: Joi.date().allow(null),
     }).min(1); 
     
 const searchTask = Joi.object({

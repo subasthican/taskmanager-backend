@@ -77,6 +77,7 @@ const getCompletedTask = async () => {
     }).sort({
         completedAt: -1
     });
+    
 };
 
 const completeTask = async (taskId) => {
